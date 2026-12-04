@@ -38,10 +38,9 @@ group. Per group is better identified -- each is informed by every
 unit's cells rather than by one unit's handful of groups -- and lets the
 treated unit borrow its controls' noise level instead of estimating its
 own partly from its exposed cells, where the treatment effect competes
-for the same excess variance. \code{"unit"} is the historical form: it
-reproduces earlier joint and cut stage-1 fits draw for draw (cut stage 2
-has the same density but rounds differently, so its draws differ).
-Ignored unless \code{sample_disp} is \code{TRUE}.}
+for the same excess variance. \code{"unit"} is the historical form, the
+model sampled-dispersion fits had before this option existed. Ignored
+unless \code{sample_disp} is \code{TRUE}.}
 
 \item{disp_prior_rate}{Rate of the prior on a sampled dispersion,
 \code{sqrt(disp) ~ Exponential(disp_prior_rate)}: a penalized-complexity prior
@@ -110,13 +109,14 @@ effects has. \code{"centered"} (default) resolves it the way TWFE does:
 \code{log(time_fe)} sums to zero over periods within each group, so
 \code{unit_fe_mu} owns the level and \code{time_fe} is each period relative to the
 group's geometric mean. \code{"uncentered"} is the historical
-parameterization, where only \code{time_fe}'s Gamma prior separates the two;
-it reproduces fits made before centering became the default, draw for
-draw. Neither changes \code{mu_ctrl} or any reported estimand, which do not
-depend on where the level sits. What changes is sampling: on the bundled
-panel the uncentered ridge correlated at -0.97 to -0.99 and kept the
-sampler at its tree-depth cap, and centering cut gradient evaluations
-per iteration 2-5x at equal or better ESS of \code{mu_ctrl}.}
+parameterization, where only \code{time_fe}'s Gamma prior separates the two:
+the model fits had before centering became the default (for which of
+them it also reproduces draw for draw, see the README's "Reproducing
+older fits"). Neither changes \code{mu_ctrl} or any reported estimand, which
+do not depend on where the level sits. What changes is sampling: on the
+bundled panel the uncentered ridge correlated at -0.97 to -0.99 and kept
+the sampler at its tree-depth cap, and centering cut gradient
+evaluations per iteration 2-5x at equal or better ESS of \code{mu_ctrl}.}
 }
 \description{
 Model options: likelihood family, model types, dispersion, treatment

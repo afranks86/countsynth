@@ -42,7 +42,7 @@ present and never written in the formula.
 Setting no formula leaves the original model untouched, down to the
 random-number stream: the legacy parameters keep their declaration order
 and the regression block is declared zero-size, so an existing analysis
-reproduces exactly.
+samples exactly what it would without the regression.
 
 ## Syntax
 

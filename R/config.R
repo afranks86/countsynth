@@ -17,13 +17,13 @@ FIGURE_NAMES <- c(
 
 # Historical shapes of the Gamma(shape, shape) priors, carried over from the
 # fertility application. Kept exact as defaults so a config that does not
-# mention either prior reproduces earlier runs.
+# mention either prior keeps the priors earlier runs used.
 DEFAULT_TIME_FAC_SHAPE <- 20   # unit-specific temporal basis
 DEFAULT_TIME_FE_SHAPE <- 1     # common time level (Gamma(1, 1))
 
 # Rate of the sampled NB dispersion's prior, sqrt(disp) ~ Exponential(rate),
 # as hard-coded in joint.stan before it was an option. Kept as the default so
-# a config that does not set it reproduces earlier fits draw for draw.
+# a config that does not set it keeps the prior earlier fits used.
 DEFAULT_DISP_PRIOR_RATE <- 100
 
 # Lower bound on a sampled NB dispersion, so the concentration phi = 1 / disp
@@ -437,10 +437,9 @@ countsynth_rank_shrinkage_opts <- function(group_mass_prior = c(2, 1),
 #'   unit's cells rather than by one unit's handful of groups -- and lets the
 #'   treated unit borrow its controls' noise level instead of estimating its
 #'   own partly from its exposed cells, where the treatment effect competes
-#'   for the same excess variance. `"unit"` is the historical form: it
-#'   reproduces earlier joint and cut stage-1 fits draw for draw (cut stage 2
-#'   has the same density but rounds differently, so its draws differ).
-#'   Ignored unless `sample_disp` is `TRUE`.
+#'   for the same excess variance. `"unit"` is the historical form, the
+#'   model sampled-dispersion fits had before this option existed. Ignored
+#'   unless `sample_disp` is `TRUE`.
 #' @param disp_prior_rate Rate of the prior on a sampled dispersion,
 #'   `sqrt(disp) ~ Exponential(disp_prior_rate)`: a penalized-complexity prior
 #'   shrinking toward the Poisson, with `P(disp > u) = exp(-rate * sqrt(u))`.
@@ -499,13 +498,14 @@ countsynth_rank_shrinkage_opts <- function(group_mass_prior = c(2, 1),
 #'   `log(time_fe)` sums to zero over periods within each group, so
 #'   `unit_fe_mu` owns the level and `time_fe` is each period relative to the
 #'   group's geometric mean. `"uncentered"` is the historical
-#'   parameterization, where only `time_fe`'s Gamma prior separates the two;
-#'   it reproduces fits made before centering became the default, draw for
-#'   draw. Neither changes `mu_ctrl` or any reported estimand, which do not
-#'   depend on where the level sits. What changes is sampling: on the bundled
-#'   panel the uncentered ridge correlated at -0.97 to -0.99 and kept the
-#'   sampler at its tree-depth cap, and centering cut gradient evaluations
-#'   per iteration 2-5x at equal or better ESS of `mu_ctrl`.
+#'   parameterization, where only `time_fe`'s Gamma prior separates the two:
+#'   the model fits had before centering became the default (for which of
+#'   them it also reproduces draw for draw, see the README's "Reproducing
+#'   older fits"). Neither changes `mu_ctrl` or any reported estimand, which
+#'   do not depend on where the level sits. What changes is sampling: on the
+#'   bundled panel the uncentered ridge correlated at -0.97 to -0.99 and kept
+#'   the sampler at its tree-depth cap, and centering cut gradient
+#'   evaluations per iteration 2-5x at equal or better ESS of `mu_ctrl`.
 #' @export
 countsynth_model_opts <- function(outcome_distribution = "NB", types = list(),
                              nb_disp = 1e-4, sample_disp = FALSE,

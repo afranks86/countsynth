@@ -259,7 +259,7 @@ model:
   # time_level_variation_pct: 60 # expected swing of the common time level;
                                  # unset = sd(log) 1.28, which is very diffuse
   # time_level: centered         # centered (default) | uncentered (pre-2026-10
-                                 # parameterization, reproduces older fits)
+                                 # parameterization)
   rank_shrinkage: true           # shrink unused factor components, so one
                                  # generous rank replaces a rank sweep. `true`
                                  # takes the defaults below; omit it (or set
@@ -565,12 +565,15 @@ is the historical one and strong: it puts 4.5e-5 on a CV above 10%. Unit-level
 noise the dispersion is not allowed to take goes into the low-rank factors
 instead. The dispersion is floored at 1e-10, where the NB is already the
 Poisson: well below it (under ~1e-12) Stan's NB gradient with respect to the
-concentration loses all precision, and chains that wandered there froze. A
-weaker rate is not free, though: random inits start the dispersion
-at 0.12-0.88, and without a strong prior pulling it down a chain can stay
-there with the factors switched off. On the county APPS panel, rate `10` (5% on
-a CV above 30%) left one of four chains stuck that way, and the other three
-mixed worse than at 100 while moving the effects by about a point.
+concentration loses all precision, and chains that wandered there froze.
+Unless you pass `init`, each chain starts the dispersion near the prior's own
+scale, `(1 / rate)^2`, jittered per chain, and it moves away only as far as the
+data push it. A weaker rate is not free, though. On the county APPS panel, rate
+`10` (5% on a CV above 30%) left one of four chains stuck with a large
+dispersion and the factors switched off, and the other three mixed worse than
+at 100 while moving the effects by about a point. That was with Stan's random
+start, which put the dispersion at 0.12-0.88; no chain starts there any more,
+but whether one can still drift there at rate 10 has not been re-measured.
 
 **Latent factor scale.** `time_fac`, the rank-`R` temporal basis, has a
 `Gamma(shape, shape)` prior: mean 1, entering the log-rate as
@@ -613,7 +616,7 @@ effects; unset, `sd(log time_fe) = 1.28`, a central 95% range of ×0.08 to
 now that the level no longer leans on it.
 
 Before centering became the default (still available as
-`time_level: uncentered`, which reproduces older fits draw for draw), the
+`time_level: uncentered`; see **Reproducing older fits** below), the
 time level had an uncentered `Gamma(shape, shape)` prior — `Gamma(1, 1)` by
 default, with the same `sd(log) = 1.28` but left-skewed — and that prior was
 the *only* thing separating its level from `unit_fe_mu`. On the bundled panel
@@ -813,6 +816,27 @@ The terminal prints the by-unit table only. `print_target_table: true` adds
 the target unit's own table above it — its rows are already in the by-unit
 table, so it is off by default.
 
+**Reproducing older fits.** Settings that restore an earlier model —
+`time_level: uncentered`, `disp_by: unit`, the default `disp_prior_rate`,
+leaving `treatment_effects` or `rank_shrinkage` unset — restore the model, not
+always its draws. Two rounds of numerical changes alter draws whatever the
+settings:
+
+- *2026-11-21:* the NB mass of a suppressed cell is computed in a form that
+  stays accurate near the Poisson (NB fits with suppressed cells), and a
+  sampled dispersion has a floor of 1e-10 and starts near the Poisson (fits
+  with `sample_disp: true`).
+- *2026-11-20:* cut stage 2 takes its NB concentration per cell, which rounds
+  differently (NB cut fits).
+
+Neither changes the posterior, apart from the floor, which drops about 1e-3 of
+the default prior's mass, so converged fits agree to Monte Carlo error. The
+2026-11-21 fixes also unfroze chains that used to get stuck, so an older fit
+that failed the convergence gate may pass now. Other fits keep their draws.
+Fits from before 2026-10-24 differ more: the missing-data rework of that date
+changed the posterior itself for every fit with `adjust_for_missingness: true`,
+the default, most where counts are small.
+
 ## 5. Results
 
 `countsynth_run(cfg)` writes, per model type, per scale (and per rank when
@@ -965,8 +989,8 @@ countsynth_te_coef_table(fit)                                           # summar
 `event_time` (periods since the unit's first treated period), `time_idx`,
 `group`, and `unit` are always available; covariates are joined onto the
 exposed cells. All existing tables and figures are unchanged. Leaving
-`treatment_effects` unset reproduces earlier results exactly, down to the
-random-number stream.
+`treatment_effects` unset adds nothing to the model, down to the random-number
+stream.
 
 ## License
 

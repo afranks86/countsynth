@@ -178,9 +178,9 @@ parameters {
   vector<lower=0>[K] unit_fe_sigma;         // HalfNormal(0.5)
   matrix[D, K] unit_fe_z;                   // std normal (non-centered)
   // Uncentered time level, Gamma(shape, shape); zero-size when centered. Same
-  // size and position as the historical time_fe, so center_time == 0
-  // reproduces earlier fits draw for draw (the name moved: time_fe is now
-  // the transformed parameter both parameterizations report).
+  // size and position as the historical time_fe, so center_time == 0 is the
+  // earlier model with the same unconstrained vector (the name moved: time_fe
+  // is now the transformed parameter both parameterizations report).
   matrix<lower=0>[center_time == 1 ? 0 : N, center_time == 1 ? 0 : K]
     time_fe_free;
   // Centered time level: sum to zero over periods, per group.
@@ -262,8 +262,8 @@ parameters {
 
   // Dispersion per level (see n_disp); Uniform(disp_floor, 1) via constraint
   // + factor prior below. Per group is the default, per unit the historical
-  // form (same size and position, so it reproduces earlier fits draw for
-  // draw). A group's dispersion is informed by all D units' cells, a unit's
+  // form (same size and position as before the level was an option). A
+  // group's dispersion is informed by all D units' cells, a unit's
   // by only K groups' -- and the treated unit's would rest partly on its own
   // exposed cells, where treatment_kt_z competes for the same excess
   // variance. Per group, it borrows the controls' noise level instead. The
@@ -485,7 +485,7 @@ model {
   // via the constraint, plus factor -1/2 log(disp) - rate sqrt(disp) per
   // level, i.e. sqrt(disp) ~ Exponential(rate) truncated to
   // [sqrt(disp_floor), 1]. The rate was a literal 100 until it became data;
-  // at 100 the density is unchanged.
+  // at 100 the factor is the one it replaced.
   if (sample_disp == 1) {
     target += sum(-0.5 * log(disp) - disp_prior_rate * sqrt(disp));
   }
